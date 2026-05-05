@@ -1,38 +1,53 @@
-from queue import Queue
+from collections import deque
 
-visited = set()
 
-def bfs(graph,start):
-    q = Queue()
+def bfs(graph, start):
+    visited = {start}
+    queue = deque([start])
+    traversal = []
+
+    while queue:
+        current = queue.popleft()
+        traversal.append(current)
+
+        for neighbour in graph[current]:
+            if neighbour not in visited:
+                visited.add(neighbour)
+                queue.append(neighbour)
+
+    return traversal
+
+
+def dfs_recursive(graph, node, visited, traversal):
+    visited.add(node)
+    traversal.append(node)
+
+    for neighbour in graph[node]:
+        if neighbour not in visited:
+            dfs_recursive(graph, neighbour, visited, traversal)
+
+
+def complete_dfs(graph):
     visited = set()
-    q.put(start)
-    visited.add(start)
-    while (q.empty()== False):
-        currNode = q.get()
-        print(currNode,end=" ")
-        for i in graph[currNode]:
-            if i not in visited:
-                visited.add(i)
-                q.put(i)
-                            
+    traversal = []
+
+    for node in graph:
+        if node not in visited:
+            dfs_recursive(graph, node, visited, traversal)
+
+    return traversal
 
 
-def dfs(graph,visited,node):
-    if node not in visited:
-        visited.add(node)
-        print(node,end=" ")
-    for i in graph[node]:
-        dfs(graph,visited,i)
+if __name__ == "__main__":
+    # Undirected graph used for BFS and recursive DFS traversal.
+    graph = {
+        "A": ["B", "C"],
+        "B": ["A", "D", "E"],
+        "C": ["A", "F"],
+        "D": ["B"],
+        "E": ["B", "F"],
+        "F": ["C", "E"],
+    }
 
-graph = {
-    'A':['B','C'],
-    'B':['D','E'],
-    'C':['F'],
-    'D':[],
-    'E':['F'],
-    'F':[]
-}
-
-bfs(graph,'A')
-print(" ")
-dfs(graph,visited,'A')
+    print("BFS traversal from A:", bfs(graph, "A"))
+    print("Recursive DFS traversal:", complete_dfs(graph))

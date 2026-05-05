@@ -1,25 +1,30 @@
 def chatbot_response(user_input):
     user_input = user_input.lower()
 
-    if "hello" in user_input or "hii" in user_input:
-        return "hello welcome to our service, How can I help you"
-    elif "price" in user_input or "cost" in user_input:
-        return "Our prices vary depending on the product, check our website"
-    elif "hours" in user_input or "time" in user_input:
-        return "We are open from 9AM to 9PM, Monday to Saturday"
-    elif "location" in user_input or "where" in user_input:
-        return "we are located in the city center, vist our anytime!!"
-    elif "order" in user_input:
-        return "you can place an order through our website or app"
-    else:
-        return "Sorry i didnt understand that can you please rephrase??"
+    responses = {
+        ("hello", "hi", "hey"): "Hello! Welcome to our customer support service. How can I help you?",
+        ("price", "cost", "charges"): "Prices depend on the product. Please share the product name for details.",
+        ("hours", "time", "open"): "We are open from 9 AM to 9 PM, Monday to Saturday.",
+        ("location", "where", "address"): "Our store is located in the city center.",
+        ("order", "booking", "buy"): "You can place an order through our website or mobile app.",
+        ("return", "refund", "replace"): "Returns and replacements are accepted within 7 days of delivery.",
+        ("delivery", "shipping"): "Standard delivery usually takes 3 to 5 working days.",
+    }
 
-print("Customer Support Chatbot (type 'exit' to quit)\n")
+    for keywords, response in responses.items():
+        if any(keyword in user_input for keyword in keywords):
+            return response
 
-while True:
-    user_input = input("You: ")
-    if user_input.lower()=="exit":
-        print("Bot: Goodbye!!")
-        break
-    response = chatbot_response(user_input)
-    print("Bot: ",response)
+    return "Sorry, I did not understand that. Can you please rephrase?"
+
+
+if __name__ == "__main__":
+    print("Customer Support Chatbot (type 'exit' to quit)\n")
+
+    while True:
+        user_input = input("You: ")
+        if user_input.lower() == "exit":
+            print("Bot: Goodbye!")
+            break
+
+        print("Bot:", chatbot_response(user_input))

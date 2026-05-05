@@ -1,44 +1,55 @@
 class UnionFind:
-    def __init__(self,n):
-        self.parent = []
-        for i in range(n):
-            self.parent.append(i)
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
 
-    def find(self,u):
-        temp = u
-        if self.parent[u]!=u:
-            temp = self.find(self.parent[u])
-        return temp
+    def find(self, vertex):
+        if self.parent[vertex] != vertex:
+            self.parent[vertex] = self.find(self.parent[vertex])
+        return self.parent[vertex]
     
-    def union(self,u,v):
-        root_u = self.find(u)
-        root_v = self.find(v)
-        if root_u!=root_v:
-            self.parent[root_v] = root_u
-            return True
-        return False
+    def union(self, first, second):
+        root_first = self.find(first)
+        root_second = self.find(second)
+
+        if root_first == root_second:
+            return False
+
+        if self.rank[root_first] < self.rank[root_second]:
+            self.parent[root_first] = root_second
+        elif self.rank[root_first] > self.rank[root_second]:
+            self.parent[root_second] = root_first
+        else:
+            self.parent[root_second] = root_first
+            self.rank[root_first] += 1
+
+        return True
 
 
-def kruskal(edges,n):
+def kruskal(edges, vertices):
     edges.sort()
-    ds = UnionFind(n)
+    disjoint_set = UnionFind(vertices)
     mst = []
-    totalCost = 0
+    total_cost = 0
 
-    for w,u,v in edges:
-        if ds.union(u,v):
-            totalCost+=w
-            mst.append((u,v,w))
-    return mst,totalCost
+    for weight, source, destination in edges:
+        if disjoint_set.union(source, destination):
+            mst.append((source, destination, weight))
+            total_cost += weight
 
-# edges structure = [ ( weight, u, v ) ]
-edges = [
-    (1,0,1),
-    (4,2,3),
-    (2,1,2),
-    (3,0,2)
-]
-n = 4
-mst,cost = kruskal(edges,n)
-print("MST: ",mst)
-print("Total Cost: ",cost)
+    return mst, total_cost
+
+
+if __name__ == "__main__":
+    # Edge format: (weight, source, destination)
+    edges = [
+        (10, 0, 1),
+        (6, 0, 2),
+        (5, 0, 3),
+        (15, 1, 3),
+        (4, 2, 3),
+    ]
+
+    mst, cost = kruskal(edges, 4)
+    print("Kruskal MST:", mst)
+    print("Total cost:", cost)
